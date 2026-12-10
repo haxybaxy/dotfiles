@@ -81,7 +81,7 @@
   "theme": {
     "mode": "dark",
     "light": "Catppuccin Frappé",
-    "dark": "Nightfox - opaque",
+    "dark": "Catppuccin Mocha",
   },
   "context_servers": {
     "posthog": {
