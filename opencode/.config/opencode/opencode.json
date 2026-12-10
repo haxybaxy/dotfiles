@@ -1,0 +1,61 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openai/gpt-6.2-sol",
+  "default_agent": "plan",
+  "skills": ["~/dotfiles/opencode/.config/opencode/skills"],
+  "agents": {
+    "plan": {
+      "model": "openai/gpt-6.2-sol#high",
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "shell", "resource": "*", "effect": "ask" },
+        { "action": "subagent", "resource": "*", "effect": "deny" },
+        { "action": "subagent", "resource": "explore", "effect": "allow" }
+      ]
+    },
+    "build": { "model": "opencode-go/deepseek-v4-pro" },
+    "general": { "model": "opencode-go/deepseek-v4-pro" },
+    "explore": {
+      "model": "opencode-go/deepseek-v4.1-flash",
+      "permissions": [
+        { "action": "*", "resource": "*", "effect": "deny" },
+        { "action": "read", "resource": "*", "effect": "allow" },
+        { "action": "read", "resource": "*.env", "effect": "ask" },
+        { "action": "read", "resource": "*.env.*", "effect": "ask" },
+        { "action": "read", "resource": "*.env.example", "effect": "allow" },
+        { "action": "glob", "resource": "*", "effect": "allow" },
+        { "action": "grep", "resource": "*", "effect": "allow" },
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "websearch", "resource": "*", "effect": "allow" },
+        { "action": "execute", "resource": "*", "effect": "allow" }
+      ]
+    },
+    "compaction": { "model": "opencode-go/deepseek-v4-pro" },
+    "title": { "model": "opencode-go/deepseek-v4.1-flash" },
+    "summary": { "model": "opencode-go/deepseek-v4.1-flash" }
+  },
+  "commands": {
+    "design": {
+      "description": "Plan with Codex; do not implement",
+      "agent": "plan",
+      "model": "openai/gpt-6.2-sol#high",
+      "subagent": false,
+      "template": "Plan the following work: $ARGUMENTS\nInspect the relevant code and clarify material ambiguities. Delegate only bounded read-only exploration to explore when useful. Produce a concise, implementation-ready plan with requirements, affected areas, acceptance criteria, and tests. Do not edit files or delegate implementation. The user will invoke /implement to approve the handoff to DeepSeek."
+    },
+    "implement": {
+      "description": "Execute the approved plan with DeepSeek",
+      "agent": "build",
+      "model": "opencode-go/deepseek-v4-pro",
+      "subagent": false,
+      "template": "Implement the most recent approved plan in this conversation. This command approves that plan. Additional direction: $ARGUMENTS\nIf no plan exists, ask for the task or plan before changing files. Complete implementation, relevant tests, and a final review. Use explore for bounded research and general for independent implementation tasks when useful; give each worker clear ownership and acceptance criteria. Keep reports concise with relevant paths and verification results. Batch independent tool calls with Code Mode and return only relevant output. Do not commit or push unless explicitly requested."
+    }
+  },
+  "compaction": { "auto": true },
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "ask" },
+    { "action": "skill", "resource": "workmux", "effect": "deny" },
+    { "action": "skill", "resource": "worktree", "effect": "deny" },
+    { "action": "skill", "resource": "coordinator", "effect": "deny" },
+    { "action": "skill", "resource": "merge", "effect": "deny" }
+  ]
+}
