@@ -4,6 +4,10 @@
     "baggiponte/rex-navigator.nvim": {
       "commit": "f119e181a27030efda5a167e46fb58de4201ccbe"
     },
+    "haxybaxy/rex-sessionizer": {
+      "commit": "94b04648f73a6bb4989de7f842606b6e43e66459",
+      "version": "^0.3.0"
+    },
     "haxybaxy/rex-worktrunk": {
       "commit": "70b5b7df46b20ff0286f0e876f2c855b05425162",
       "version": "^0.6.0"

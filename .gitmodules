@@ -1,3 +1,0 @@
-[submodule "rex/.config/rex/rex-sessionizer"]
-	path = rex/.config/rex/rex-sessionizer
-	url = https://github.com/haxybaxy/rex-sessionizer
