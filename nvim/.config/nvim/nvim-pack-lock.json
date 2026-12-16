@@ -244,7 +244,7 @@
       "src": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
     },
     "rex-navigator.nvim": {
-      "rev": "09c8da1c2696bdabbf37a773fbe8ee8779c9b8c1",
+      "rev": "f119e181a27030efda5a167e46fb58de4201ccbe",
       "src": "https://github.com/baggiponte/rex-navigator.nvim"
     },
     "rose-pine": {
