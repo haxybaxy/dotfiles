@@ -10,20 +10,21 @@
 dofile(os.getenv("HOME") .. "/work/rex-sessionizer/init.lua").setup({ work_dir = "~/work", picker = "native" })
 rex.bind("ctrl+space>f", "sessionizer")
 
--- Worktree pickers via worktrunk: https://github.com/haxybaxy/rex-worktrunk
-require("rex-worktrunk").setup({ base = "@", picker = "native", group = "tab" })
+-- Plugins managed by Amber: https://github.com/rawnly/amber
+-- After adding one, run `rex config reload` and `amber install`.
+local amber = dofile(os.getenv("HOME") .. "/.local/share/rex/amber/amber.lua")
+amber.setup({
+	plugins = {
+		-- Worktree pickers via worktrunk: https://github.com/haxybaxy/rex-worktrunk
+		{ "haxybaxy/rex-worktrunk", version = "^0.6.0", opts = { base = "@", group = "tab" } },
+		-- Ctrl+h/j/k/l across Neovim windows and Rex panes. Neovim has its own copy
+		-- (vim.pack); update both together.
+		{ "baggiponte/rex-navigator.nvim", opts = { wrap = false } },
+	},
+})
 rex.bind("ctrl+space>g", "worktree")
 rex.bind("ctrl+space>d", "worktree_remove")
 
 -- Ctrl+Space starts a key sequence, so press it twice to send one to the
 -- terminal, the same trick tmux users use for the prefix key.
 rex.bind("ctrl+space>ctrl+space", "pane.send_key", { key = "ctrl+space" })
-
-local data = os.getenv("XDG_DATA_HOME") or (os.getenv("HOME") .. "/.local/share")
-local plugin = data .. "/nvim/site/pack/core/opt/rex-navigator.nvim"
-local ok, err = pcall(function()
-	dofile(plugin .. "/rex/navigator.lua").setup({ wrap = false })
-end)
-if not ok then
-	rex.log("warn", "rex-navigator not loaded: " .. tostring(err))
-end
