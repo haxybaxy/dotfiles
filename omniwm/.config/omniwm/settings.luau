@@ -451,19 +451,19 @@ local settings: OmniWMSettings = {
             id = "switchWorkspace.previous",
         },
         {
-            binding = "Option+H",
+            binding = "Unassigned",
             id = "focus.left",
         },
         {
-            binding = "Option+J",
+            binding = "Unassigned",
             id = "focus.down",
         },
         {
-            binding = "Option+K",
+            binding = "Unassigned",
             id = "focus.up",
         },
         {
-            binding = "Option+L",
+            binding = "Unassigned",
             id = "focus.right",
         },
         {
