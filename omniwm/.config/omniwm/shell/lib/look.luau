@@ -1,29 +1,60 @@
--- Overrides default/lib/look.luau so all shell text uses the SketchyBar font
--- (see ~/.config/sketchybar/config/fonts.lua). The font files live in ../fonts.
+-- Overrides default/lib/look.luau so the bar matches SketchyBar: its font, text
+-- size, colors and spacing (~/.config/sketchybar/config). Fonts live in ../fonts.
 
 local FONT = "BlexMono Nerd Font"
+local PADDING = 8
+local RECORDING_DOT = 12 -- keeps the clock clear of macOS's orange dot in the corner
 
--- SketchyBar's battery icon and color, from its items/widgets/battery.lua.
+local colors = {
+    white = "#F8F8F2",
+    green = "#A6E3A1",
+    yellow = "#F9E2AF",
+    orange = "#FAB387",
+    red = "#F38BA8",
+}
+
+-- Nerd Font icons are drawn wider than the one character they take up, and OmniWM
+-- clips text to that width. The trailing space makes room for the whole icon.
+local ICON_ADVANCE = 2 * 8.4
+
+-- SketchyBar's battery icon, its drawn width and its color.
 local function batteryIcon(state)
     if state.charging or state.plugged then
-        return "\u{F0E7}", "green"
+        return "\u{F0E7}", 11, colors.green
     elseif state.level > 80 then
-        return "\u{F240}", "green"
+        return "\u{F240}", 16, colors.green
     elseif state.level > 60 then
-        return "\u{F241}", "green"
+        return "\u{F241}", 16, colors.green
     elseif state.level > 40 then
-        return "\u{F242}", "green"
+        return "\u{F242}", 16, colors.green
     elseif state.level > 30 then
-        return "\u{F242}", "yellow"
+        return "\u{F242}", 16, colors.yellow
     elseif state.level > 20 then
-        return "\u{F243}", "orange"
+        return "\u{F243}", 16, colors.orange
     end
-    return "\u{F244}", "red"
+    return "\u{F244}", 16, colors.red
+end
+
+local function space(width)
+    return ui.box{ w = width, h = 1 }
 end
 
 local look
+
+local function barText(text, color)
+    return look.text{ text = text, size = look.size.text, weight = "regular", color = color or colors.white }
+end
+
+local function barIcon(icon, color)
+    return barText(icon .. " ", color)
+end
+
 look = require("./skin")({
-    capsules = true,
+    base = 36, -- the bar's height, so nothing is scaled
+    size = { text = 14 },
+    colors = colors,
+    barText = barText,
+    barIcon = barIcon,
     text = function(props)
         if props.color == nil and props.role == "secondary" then
             props.color = "secondaryForeground"
@@ -33,35 +64,29 @@ look = require("./skin")({
         return ui.text(props)
     end,
     batteryBar = function(ctx, state)
-        local icon, color = batteryIcon(state)
-        local size = look.px(ctx, "text")
-        return look.bar(ctx, {
-            look.text{ text = icon, size = size, color = color },
-            look.text{ text = state.percent, size = size, reserve = state.reserve },
-        })
+        local icon, width, color = batteryIcon(state)
+        return look.bar(ctx, { pad = 0, gap = 0, space(PADDING), barIcon(icon, color),
+            space(width + PADDING - ICON_ADVANCE), barText(state.percent), space(PADDING) })
+    end,
+    clockBar = function(ctx, state)
+        return look.bar(ctx, { pad = 0, gap = 0, space(PADDING), barText(state.time), space(PADDING + RECORDING_DOT) })
     end,
     -- The icon shows what a press does (pause while playing), not the current state.
+    -- Pressing it plays or pauses; the rest of the widget opens the panel.
     mediaBar = function(ctx, state)
-        local scale = look.scale(ctx)
-        -- Pressing the icon plays or pauses; the rest of the widget opens the panel.
-        local toggle = ui.stack{
-            w = 20 * scale,
-            h = ctx.select("bar", "style", "height") - 4,
-            radius = 6 * scale,
-            hover = look.hover,
-            onClick = state.toggle,
-            look.glyph{ name = if state.playing then "pause.fill" else "play.fill", size = 13.5 * scale },
-        }
-        local button = { gap = 5 * scale, toggle }
-        if not ctx.select("bar", "style", "vertical") then
-            local size = look.px(ctx, "text")
-            button[2] = look.text{ text = state.title, size = size, maxWidth = 280 * scale }
-            if state.artist and state.artist ~= "" then
-                button[3] = look.text{ text = "· " .. state.artist, size = size, maxWidth = 140 * scale,
-                    color = "secondaryForeground" }
-            end
+        local toggle = ui.row{ gap = 0, h = ctx.select("bar", "style", "height"), onClick = state.toggle,
+            space(PADDING), barIcon(if state.playing then "\u{F04C}" else "\u{F04B}"),
+            space(11 + PADDING * 2 - ICON_ADVANCE) }
+        local title = barText(state.title)
+        title.maxWidth = 280
+        local row = { pad = 0, gap = 0, toggle, title }
+        if state.artist and state.artist ~= "" then
+            local artist = barText(" - " .. state.artist)
+            artist.maxWidth = 160
+            table.insert(row, artist)
         end
-        return look.bar(ctx, button)
+        table.insert(row, space(PADDING))
+        return look.bar(ctx, row)
     end,
     commandPalettePanel = function(_, props)
         props.radius = 28

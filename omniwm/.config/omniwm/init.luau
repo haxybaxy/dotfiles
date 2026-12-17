@@ -177,6 +177,10 @@ for key, name in apps do
     wm.keymap.set("Option+" .. key, wm.act.launch({ "/usr/bin/open", "-a", name }), { label = "Open " .. name })
 end
 
+-- Windows --------------------------------------------------------------------
+
+wm.rule({ bundleId = "com.apple.finder", layout = "float" })
+
 -- Service mode: Option+; then one key. Escape cancels. -------------------------
 
 wm.keymap.set("Option+Semicolon", wm.keymap.mode("service", { oneShot = true }))

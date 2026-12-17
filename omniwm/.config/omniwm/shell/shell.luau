@@ -12,6 +12,12 @@ return {
                 "clock",
             },
             theme = "catppuccin",
+            workspaceBar = {
+                height = 36,
+                transparentBackground = true,
+                showItemBackgrounds = false,
+                showFloatingWindows = true,
+            },
             widgets = {
                 clock = {
                     date = false,
