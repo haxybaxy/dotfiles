@@ -1230,7 +1230,14 @@ local settings: OmniWMSettings = {
     monitorBarOverrides = {},
     monitorBorderOverrides = {},
     monitorDwindleOverrides = {},
-    monitorGapOverrides = {},
+    monitorGapOverrides = {
+        {
+            id = "FD3A3DA2-D1FC-4F77-B675-DE62FF96F649",
+            monitorDisplayUUID = "37D8832A-2D66-02CA-B9F7-8F30A301B230",
+            monitorName = "Built-in Retina Display",
+            outerGapTop = 36, -- OmniWM takes the 32 pt notch off this, leaving 4
+        },
+    },
     monitorNiriOverrides = {},
     monitorOrientationOverrides = {},
     mouseWarp = {
