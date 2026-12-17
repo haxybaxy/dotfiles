@@ -8,7 +8,7 @@ local RECORDING_DOT = 12 -- keeps the clock clear of macOS's orange dot in the c
 local colors = {
     white = "#F8F8F2",
     dim = "#F8F8F280",
-    faint = "#F8F8F24D",
+    hover = "#89B4FA",
     green = "#A6E3A1",
     yellow = "#F9E2AF",
     orange = "#FAB387",
@@ -51,12 +51,29 @@ local function barIcon(icon, color)
     return barText(icon .. " ", color)
 end
 
+-- Anything clickable turns the hover color while the pointer is over it.
+local function onHover(key)
+    return function(ctx, event)
+        if event.phase == "began" then
+            ctx.state.hovered = key
+        elseif ctx.state.hovered == key then
+            ctx.state.hovered = nil
+        end
+    end
+end
+
+local function hoverColor(ctx, key, color)
+    return if ctx.state.hovered == key then colors.hover else color
+end
+
 look = require("./skin")({
     base = 36, -- the bar's height, so nothing is scaled
     size = { text = 14 },
     colors = colors,
     barText = barText,
     barIcon = barIcon,
+    onHover = onHover,
+    hoverColor = hoverColor,
     text = function(props)
         if props.color == nil and props.role == "secondary" then
             props.color = "secondaryForeground"
@@ -77,18 +94,19 @@ look = require("./skin")({
     -- Pressing it plays or pauses; the rest of the widget opens the panel.
     mediaBar = function(ctx, state)
         local toggle = ui.row{ gap = 0, h = ctx.select("bar", "style", "height"), onClick = state.toggle,
-            space(PADDING), barIcon(if state.playing then "\u{F04C}" else "\u{F04B}"),
+            onHover = onHover("toggle"), space(PADDING),
+            barIcon(if state.playing then "\u{F04C}" else "\u{F04B}", hoverColor(ctx, "toggle", colors.white)),
             space(11 + PADDING * 2 - ICON_ADVANCE) }
-        local title = barText(state.title)
+        local color = hoverColor(ctx, "title", colors.white)
+        local title = barText(state.title, color)
         title.maxWidth = 280
-        local row = { pad = 0, gap = 0, toggle, title }
+        local text = { gap = 0, h = ctx.select("bar", "style", "height"), onHover = onHover("title"), title }
         if state.artist and state.artist ~= "" then
-            local artist = barText(" - " .. state.artist)
+            local artist = barText(" - " .. state.artist, color)
             artist.maxWidth = 160
-            table.insert(row, artist)
+            table.insert(text, artist)
         end
-        table.insert(row, space(PADDING))
-        return look.bar(ctx, row)
+        return look.bar(ctx, { pad = 0, gap = 0, toggle, ui.row(text), space(PADDING) })
     end,
     commandPalettePanel = function(_, props)
         props.radius = 28
