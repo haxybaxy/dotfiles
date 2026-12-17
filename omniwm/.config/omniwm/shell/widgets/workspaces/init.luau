@@ -1,6 +1,7 @@
 -- SketchyBar's spaces and front apps (~/.config/sketchybar/items): a dot per
 -- workspace, then the focused workspace's apps on the display that shows it.
--- Added to that: a hover color, and apps in the order they are on screen.
+-- Added to that: a hover color, apps in the order they are on screen, and which
+-- of its windows you are on when an app has several.
 
 local look = require("../lib/look")
 local appIcons = require("../lib/app-icons")
@@ -92,6 +93,10 @@ local function screenOrder(ctx: Context)
     return order
 end
 
+-- Workspace and app name -> the window last focused there, so an app keeps its
+-- number while another one is focused.
+local lastFocused: { [string]: string } = {}
+
 -- One entry per app, as SketchyBar shows them, in the order they are on screen.
 local function apps(ctx: Context)
     local focused
@@ -128,14 +133,24 @@ local function apps(ctx: Context)
         table.insert(app.windows, entry.window)
         if entry.window.focused then
             app.focused = #app.windows
+            lastFocused[focused .. " " .. app.name] = entry.window.id
+        end
+    end
+    for _, app in list do
+        app.current = 1
+        for index, window in app.windows do
+            if window.id == lastFocused[focused .. " " .. app.name] then
+                app.current = index
+            end
         end
     end
     return list
 end
 
 local function appItem(ctx: Context, app)
-    -- Pressing the focused app moves on to its next window.
-    local window = app.windows[(app.focused or 0) % #app.windows + 1].id
+    -- Pressing the focused app moves on to its next window; another app, to the
+    -- window its number shows.
+    local window = app.windows[if app.focused then app.focused % #app.windows + 1 else app.current].id
     local key = "app " .. app.name
     local color = look.hoverColor(ctx, key, if app.focused then colors.orange else colors.white)
     local row = {
@@ -153,8 +168,12 @@ local function appItem(ctx: Context, app)
         ui.text{ text = appIcons[app.name] or ":default:", font = ICON_FONT, size = APP_ICON, color = color },
         space(APP_ICON + PADDING - APP_ICON_ADVANCE),
         look.barText(string.lower(app.name), color),
-        space(PADDING),
     }
+    if #app.windows > 1 then
+        table.insert(row, space(PADDING))
+        table.insert(row, look.barText(tostring(app.current), look.hoverColor(ctx, key, colors.dim)))
+    end
+    table.insert(row, space(PADDING))
     return ui.row(row)
 end
 

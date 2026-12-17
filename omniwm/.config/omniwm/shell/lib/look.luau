@@ -7,6 +7,7 @@ local RECORDING_DOT = 12 -- keeps the clock clear of macOS's orange dot in the c
 
 local colors = {
     white = "#F8F8F2",
+    dim = "#F8F8F280",
     hover = "#89B4FA",
     green = "#A6E3A1",
     yellow = "#F9E2AF",

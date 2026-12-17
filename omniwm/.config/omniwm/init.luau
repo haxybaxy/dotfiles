@@ -209,12 +209,6 @@ end
 wm.keymap.set("Option+Shift+Minus", wm.cmd.resizeFocused("shrink"))
 wm.keymap.set("Option+Shift+Equal", wm.cmd.resizeFocused("grow"))
 
--- Hold Option to see each tile's tabs. OmniWM can't watch a lone modifier key, so
--- a small helper does; see tab-rail/.
-wm.timer({ afterSeconds = 1 }, function()
-    wm.launch({ "/bin/sh", "-c", 'exec "$HOME/.config/omniwm/tab-rail/start.sh"' })
-end)
-
 -- Workspaces -----------------------------------------------------------------
 
 wm.keymap.set("Option+N", wm.cmd.switchWorkspace("next"))

@@ -828,6 +828,7 @@ return {
 	["TestFlight"] = ":testflight:",
 	["Typora"] = ":text:",
 	["TextEdit"] = ":textedit:",
+	["Outline"] = ":textedit:",
 	["The Sims 3"] = ":the_sims:",
 	["The Sims 4"] = ":the_sims:",
 	["Microsoft To Do"] = ":things:",

@@ -96,7 +96,7 @@ local settings: OmniWMSettings = {
     },
     appearance = {
         tabRailAppIcons = true,
-        tabRailMode = require("./tab-rail/mode"),
+        tabRailMode = "hidden",
     },
     borders = {
         aboveWindows = false,
