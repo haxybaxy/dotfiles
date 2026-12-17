@@ -91,6 +91,50 @@ local function focusedTabs(ctx)
     return nil, false
 end
 
+-- The bar lists windows in the order they opened, so tell it where they are on
+-- screen: their window numbers, left to right, top to bottom, tabs in tab order.
+local function publishOrder(ctx)
+    if not ctx.dwindle then
+        return false
+    end
+    local nodes = ctx.dwindle.nodes
+    local numbers = {}
+    for _, id in if #nodes > 0 then collectWindows(parse(nodes), {}) else {} do
+        table.insert(numbers, string.match(id, "%.(%d+)$"))
+    end
+    wm.dispatch("shell", "set", "window-order", table.concat(numbers, ","))
+    return true
+end
+
+-- Reads the layout again in a moment, once a change has been applied. Timers wait
+-- at least a second, so a short sleep does this, with a timer as the fallback.
+-- Call it before the change: if OmniWM refuses that, the rest is skipped.
+local waiting = false
+local function publishOrderSoon()
+    if waiting then
+        return
+    end
+    waiting = true
+    wm.launch({ "/bin/sleep", "0.15" }, function(_, ctx)
+        waiting = false
+        if not publishOrder(ctx) then
+            wm.timer({ afterSeconds = 1 }, publishOrder, { reads = { "dwindle" } })
+        end
+    end, { reads = { "dwindle" } })
+end
+
+wm.timer({ afterSeconds = 1 }, publishOrder, { reads = { "dwindle" } })
+for _, event in { "window.active", "workspace.active" } do
+    wm.on(event, function(ctx)
+        if not publishOrder(ctx) then
+            publishOrderSoon()
+        end
+    end, { reads = { "dwindle" } })
+end
+for _, event in { "window.open", "window.close", "window.move_to_workspace", "window.update_state", "window.moved" } do
+    wm.on(event, publishOrderSoon)
+end
+
 -- OmniWM refuses to rearrange a workspace while one of its windows is fullscreen.
 local function leaveFullscreen(ctx)
     for _, window in ctx.workspaceWindows or {} do
@@ -142,6 +186,7 @@ end, { reads = LAYOUT_READS, label = "Tiled layout" })
 for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
     local towardsEnd = direction == "down" or direction == "right"
     wm.keymap.set("Option+Shift+" .. key, function(ctx)
+        publishOrderSoon()
         local tabs, fillsWorkspace = focusedTabs(ctx)
         if fillsWorkspace then
             wm.dispatch(if towardsEnd then wm.cmd.moveWindowDown() else wm.cmd.moveWindowUp())
@@ -195,7 +240,10 @@ wm.keymap.set("F", wm.cmd.toggleFocusedWindowFloating(), { mode = "service" })
 
 -- join-with: merge the window into its neighbour, or pull it out to that side.
 for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
-    wm.keymap.set(key, wm.cmd.move(direction), { mode = "service" })
+    wm.keymap.set(key, function()
+        publishOrderSoon()
+        wm.dispatch(wm.cmd.move(direction))
+    end, { mode = "service", label = "Join " .. direction })
 end
 
 for workspace = 1, 5 do
