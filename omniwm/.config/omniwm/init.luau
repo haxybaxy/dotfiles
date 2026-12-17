@@ -72,12 +72,56 @@ local function appendUntabbed(nodes, tree, target, parentOrientation)
     end
 end
 
+-- Tells the bar which windows are tabbed together, since it can't see Dwindle
+-- groups itself: "12,34*,56;78*,90", where * is the visible tab of each group.
+local function publishTabs(nodes)
+    local groups = {}
+    for _, node in nodes do
+        if node.kind == "leaf" and #node.members > 1 then
+            local numbers = {}
+            for index, id in node.members do
+                local number = string.match(id, "%.(%d+)$")
+                table.insert(numbers, if index == node.active then number .. "*" else number)
+            end
+            table.insert(groups, table.concat(numbers, ","))
+        end
+    end
+    wm.dispatch("shell", "set", "tabs", table.concat(groups, ";"))
+end
+
 local function replaceTree(current, nodes)
     wm.dispatch("dwindle", "replace", {
         workspaceId = current.workspaceId,
         revision = current.revision,
         nodes = nodes,
     })
+    publishTabs(nodes)
+end
+
+-- For changes that need a moment to settle before the new layout can be read.
+local pending
+local function publishTabsSoon()
+    if pending and pending.rearm(1) then
+        return
+    end
+    pending = wm.timer({ afterSeconds = 1 }, function(ctx)
+        publishTabs(if ctx.dwindle then ctx.dwindle.nodes else {})
+    end, { reads = { "dwindle" } })
+end
+publishTabsSoon()
+
+for _, event in { "window.active", "workspace.active" } do
+    wm.on(event, function(ctx)
+        if ctx.dwindle then
+            publishTabs(ctx.dwindle.nodes)
+        else
+            publishTabsSoon()
+        end
+    end, { reads = { "dwindle" } })
+end
+
+for _, event in { "window.open", "window.close", "window.move_to_workspace", "window.update_state" } do
+    wm.on(event, publishTabsSoon)
 end
 
 -- The focused window's tile when it is tabbed, and whether it fills the workspace.
@@ -150,6 +194,7 @@ for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
         else
             wm.dispatch(wm.cmd.moveColumn(direction))
         end
+        publishTabsSoon()
     end, { reads = { "dwindle" }, label = "Move " .. direction })
 end
 
@@ -189,7 +234,10 @@ wm.keymap.set("F", wm.cmd.toggleFocusedWindowFloating(), { mode = "service" })
 
 -- join-with: merge the window into its neighbour, or pull it out to that side.
 for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
-    wm.keymap.set(key, wm.cmd.move(direction), { mode = "service" })
+    wm.keymap.set(key, function()
+        wm.dispatch(wm.cmd.move(direction))
+        publishTabsSoon()
+    end, { mode = "service", label = "Join " .. direction })
 end
 
 for workspace = 1, 5 do
