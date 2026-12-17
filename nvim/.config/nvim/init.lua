@@ -109,6 +109,30 @@ vim.keymap.set("n", "<leader>w", "<Cmd>w<CR>", { silent = true, desc = "Save" })
 vim.keymap.set({ "n", "x", "o" }, "H", "^", { desc = "Go to first non-blank character" })
 vim.keymap.set({ "n", "x", "o" }, "L", "$", { desc = "Go to end of line" })
 
+-- Multicursor (:help multicursor)
+local mc_ns = vim.api.nvim_create_namespace("nvim.multicursor")
+
+-- Like Cmd-D in other editors. Press n instead to skip a match.
+vim.keymap.set("n", "<C-n>", function()
+	local active = #vim.api.nvim_buf_get_extmarks(0, mc_ns, 0, -1, { limit = 1 }) > 0
+	if not active then
+		local word = vim.fn.expand("<cword>")
+		if word == "" then
+			return
+		end
+		vim.fn.setreg("/", [[\V\C\<]] .. vim.fn.escape(word, [[\/]]) .. [[\>]])
+		vim.fn.search(vim.fn.getreg("/"), "bc", vim.fn.line(".")) -- start of word
+	end
+	vim.cmd("normal! 1Q")
+	vim.fn.search(vim.fn.getreg("/"))
+	vim.o.hlsearch = true
+end, { desc = "Add cursor, jump to next occurrence" })
+
+-- The default <C-l> clear is taken by rex-navigator
+vim.keymap.set("n", "q<Esc>", function()
+	vim.api.nvim_buf_clear_namespace(0, mc_ns, 0, -1)
+end, { desc = "Clear multicursors" })
+
 -- autocmds go under here
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {

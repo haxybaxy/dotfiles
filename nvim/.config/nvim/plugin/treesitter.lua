@@ -10,6 +10,7 @@ local ensure_installed = {
 	"c",
 	"cpp",
 	"lua",
+	"luau",
 	"vim",
 	"vimdoc",
 	"query",
