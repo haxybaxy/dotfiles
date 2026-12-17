@@ -5,7 +5,37 @@ local settings: OmniWMSettings = {
             bundleId = "com.openai.codex",
             id = "6A31F08A-4051-4354-B439-42F4C71894A3",
             minHeight = 600,
+            minWidth = 480,
+        },
+        {
+            bundleId = "com.superlogical.rex",
+            id = "99353978-F799-4088-A40D-37C108A660F1",
+            minHeight = 522,
+            minWidth = 720,
+        },
+        {
+            bundleId = "net.imput.helium",
+            id = "B7103E8E-8F2F-49AA-9A78-790A5CD75F73",
+            minHeight = 300,
+            minWidth = 400,
+        },
+        {
+            bundleId = "com.generaloutline.outline",
+            id = "39B31010-4816-46D0-BE75-17B3861A6BDC",
+            minHeight = 400,
+            minWidth = 740,
+        },
+        {
+            bundleId = "net.whatsapp.WhatsApp",
+            id = "14E87601-D82F-4C4F-A28B-8B5E353510A1",
+            minHeight = 600,
             minWidth = 800,
+        },
+        {
+            bundleId = "com.bitwarden.desktop",
+            id = "A46AD77D-0465-4F45-A01A-3DEDCDDC2BBF",
+            minHeight = 600,
+            minWidth = 600,
         },
         {
             bundleId = "com.eltima.cmd1.pro.mas",
