@@ -807,7 +807,7 @@ local settings: OmniWMSettings = {
             id = "moveColumnToIndex.9",
         },
         {
-            binding = "Option+Period",
+            binding = "Unassigned",
             id = "cycleSizeForward",
         },
         {

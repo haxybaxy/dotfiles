@@ -58,15 +58,17 @@ local function appendTiles(nodes, windows, first, last, orientation)
     end
 end
 
--- Copies the tree, replacing one tabbed tile with separate tiles.
-local function appendUntabbed(nodes, tree, target, parentOrientation)
+-- Copies the tree, replacing tabbed tiles with separate ones in the same space.
+-- They split the opposite way to their surroundings: the left half gets stacked.
+local function appendUntabbed(nodes, tree, shouldUntab, parentOrientation)
     if tree.split then
         table.insert(nodes, tree.split)
-        appendUntabbed(nodes, tree.first, target, tree.split.orientation)
-        appendUntabbed(nodes, tree.second, target, tree.split.orientation)
-    elseif tree.leaf == target then
+        appendUntabbed(nodes, tree.first, shouldUntab, tree.split.orientation)
+        appendUntabbed(nodes, tree.second, shouldUntab, tree.split.orientation)
+    elseif #tree.leaf.members > 1 and shouldUntab(tree.leaf) then
+        local windows = tree.leaf.members
         local orientation = if parentOrientation then opposite(parentOrientation) else "horizontal"
-        appendTiles(nodes, target.members, 1, #target.members, orientation)
+        appendTiles(nodes, windows, 1, #windows, orientation)
     else
         table.insert(nodes, tree.leaf)
     end
@@ -160,21 +162,27 @@ wm.keymap.set("Option+Comma", function(ctx)
     replaceTree(current, { { kind = "leaf", members = windows, active = active } })
 end, { reads = LAYOUT_READS, label = "Tabbed layout" })
 
--- layout tiles: spread tabs back out, or flip the split if there are none.
-wm.keymap.set("Option+Slash", function(ctx)
-    if not ctx.dwindle then
+-- The inverse: untab the focused group, or every group when the focused window
+-- isn't in one. Everything else stays where it is.
+wm.keymap.set("Option+Period", function(ctx)
+    local current = ctx.dwindle
+    if not current or #current.nodes == 0 then
+        return
+    end
+    local focused = focusedTabs(ctx)
+    local nodes = {}
+    appendUntabbed(nodes, parse(current.nodes), function(leaf)
+        return focused == nil or leaf == focused
+    end, nil)
+    if #nodes == #current.nodes then
         return
     end
     leaveFullscreen(ctx)
-    local tabs = focusedTabs(ctx)
-    if not tabs then
-        wm.dispatch(wm.cmd.toggleSplit())
-        return
-    end
-    local nodes = {}
-    appendUntabbed(nodes, parse(ctx.dwindle.nodes), tabs, nil)
-    replaceTree(ctx.dwindle, nodes)
-end, { reads = LAYOUT_READS, label = "Tiled layout" })
+    replaceTree(current, nodes)
+end, { reads = LAYOUT_READS, label = "Untab" })
+
+-- layout tiles horizontal vertical: flip the split the focused tile is in.
+wm.keymap.set("Option+Slash", wm.cmd.toggleSplit())
 
 -- Focus and move -------------------------------------------------------------
 -- Option+H/J/K/L focus stays in settings.luau; J/K step through tabs. Don't wrap
