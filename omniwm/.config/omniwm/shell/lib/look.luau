@@ -43,6 +43,19 @@ local function clockIcon(hour)
     return utf8.char(0xF143F + (hour - 1) % 12)
 end
 
+-- SketchyBar's media text, from its items/widgets/media.lua. It counts bytes; this
+-- counts characters, so titles that aren't in English don't get cut in half.
+local MEDIA_MAX_LENGTH = 40
+local MEDIA_MAX_WIDTH = 345 -- 40 characters; wider scripts would crowd out the battery
+
+local function mediaText(title, artist)
+    local text = if artist and artist ~= "" then title .. " - " .. artist else title
+    if (utf8.len(text) or 0) <= MEDIA_MAX_LENGTH then
+        return text
+    end
+    return string.sub(text, 1, utf8.offset(text, MEDIA_MAX_LENGTH - 2) - 1) .. "..."
+end
+
 local function space(width)
     return ui.box{ w = width, h = 1 }
 end
@@ -104,19 +117,10 @@ look = require("./skin")({
             onHover = onHover("toggle"), space(PADDING),
             barIcon(if state.playing then "\u{F04C}" else "\u{F04B}", hoverColor(ctx, "toggle", colors.white)),
             space(11 + PADDING * 2 - ICON_ADVANCE) }
-        local color = hoverColor(ctx, "title", colors.white)
-        local title = barText(state.title, color)
-        -- There is less room beside the laptop's notch; when the bar runs out, OmniWM
-        -- squeezes the battery icon away.
-        local onLaptop = string.find(ctx.select("bar", "monitor"), "Built-in", 1, true)
-        title.maxWidth = if onLaptop then 240 else 280
-        local text = { gap = 0, h = ctx.select("bar", "style", "height"), onHover = onHover("title"), title }
-        if state.artist and state.artist ~= "" then
-            local artist = barText(" - " .. state.artist, color)
-            artist.maxWidth = 160
-            table.insert(text, artist)
-        end
-        return look.bar(ctx, { pad = 0, gap = 0, toggle, ui.row(text), space(PADDING) })
+        local title = barText(mediaText(state.title, state.artist), hoverColor(ctx, "title", colors.white))
+        title.maxWidth = MEDIA_MAX_WIDTH
+        local text = ui.row{ gap = 0, h = ctx.select("bar", "style", "height"), onHover = onHover("title"), title }
+        return look.bar(ctx, { pad = 0, gap = 0, toggle, text, space(PADDING) })
     end,
     commandPalettePanel = function(_, props)
         props.radius = 28
