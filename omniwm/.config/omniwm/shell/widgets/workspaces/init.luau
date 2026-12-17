@@ -1,6 +1,6 @@
 -- SketchyBar's spaces and front apps (~/.config/sketchybar/items): a dot per
 -- workspace, then the focused workspace's apps on the display that shows it.
--- Added to that: a pip per window when an app has several, and a hover color.
+-- Added to that: a hover color, and apps in the order they are on screen.
 
 local look = require("../lib/look")
 local appIcons = require("../lib/app-icons")
@@ -17,9 +17,6 @@ local DOT = 7 -- how large its 14 pt dot glyphs are drawn
 local DOT_RING = 1.5
 local APP_ICON = 16
 local APP_ICON_ADVANCE = 22.58 -- the icon font adds empty space after each icon
-
-local PIP = 4
-local PIP_CELL = 8
 
 local colors = look.colors
 
@@ -136,17 +133,6 @@ local function apps(ctx: Context)
     return list
 end
 
-local function pip(ctx: Context, window: BarWindow)
-    return ui.stack{
-        key = "pip " .. window.id,
-        w = PIP_CELL,
-        h = ctx.data.bar.style.height,
-        onClick = "window focus " .. window.id,
-        help = window.title,
-        ui.box{ w = PIP, h = PIP, radius = PIP / 2, fill = if window.focused then colors.orange else colors.dim },
-    }
-end
-
 local function appItem(ctx: Context, app)
     -- Pressing the focused app moves on to its next window.
     local window = app.windows[(app.focused or 0) % #app.windows + 1].id
@@ -167,14 +153,8 @@ local function appItem(ctx: Context, app)
         ui.text{ text = appIcons[app.name] or ":default:", font = ICON_FONT, size = APP_ICON, color = color },
         space(APP_ICON + PADDING - APP_ICON_ADVANCE),
         look.barText(string.lower(app.name), color),
+        space(PADDING),
     }
-    if #app.windows > 1 then
-        table.insert(row, space(PADDING / 2))
-        for _, each in app.windows do
-            table.insert(row, pip(ctx, each))
-        end
-    end
-    table.insert(row, space(PADDING))
     return ui.row(row)
 end
 
