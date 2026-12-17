@@ -255,10 +255,7 @@ for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
 end
 
 for workspace = 1, 5 do
-    wm.keymap.set(tostring(workspace), function()
-        wm.dispatch(wm.cmd.moveToWorkspace(workspace))
-        wm.dispatch(wm.cmd.switchWorkspace(workspace))
-    end, { mode = "service", label = "Move to workspace " .. workspace })
+    wm.keymap.set(tostring(workspace), wm.cmd.moveToWorkspace(workspace), { mode = "service" })
 end
 
 wm.keymap.set("Delete", function(ctx)
