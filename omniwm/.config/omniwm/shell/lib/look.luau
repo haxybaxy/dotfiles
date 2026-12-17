@@ -36,6 +36,13 @@ local function batteryIcon(state)
     return "\u{F244}", 16, colors.red
 end
 
+-- SketchyBar's clock icon: a face showing the hour, from 1 o'clock at U+F143F.
+local CLOCK_ICON_WIDTH = 13
+
+local function clockIcon(hour)
+    return utf8.char(0xF143F + (hour - 1) % 12)
+end
+
 local function space(width)
     return ui.box{ w = width, h = 1 }
 end
@@ -87,7 +94,8 @@ look = require("./skin")({
             space(width + PADDING - ICON_ADVANCE), barText(state.percent), space(PADDING) })
     end,
     clockBar = function(ctx, state)
-        return look.bar(ctx, { pad = 0, gap = 0, space(PADDING), barText(state.time), space(PADDING + RECORDING_DOT) })
+        return look.bar(ctx, { pad = 0, gap = 0, space(PADDING), barIcon(clockIcon(tonumber(state.hour))),
+            space(CLOCK_ICON_WIDTH + PADDING - ICON_ADVANCE), barText(state.time), space(PADDING + RECORDING_DOT) })
     end,
     -- The icon shows what a press does (pause while playing), not the current state.
     -- Pressing it plays or pauses; the rest of the widget opens the panel.
@@ -98,7 +106,10 @@ look = require("./skin")({
             space(11 + PADDING * 2 - ICON_ADVANCE) }
         local color = hoverColor(ctx, "title", colors.white)
         local title = barText(state.title, color)
-        title.maxWidth = 280
+        -- There is less room beside the laptop's notch; when the bar runs out, OmniWM
+        -- squeezes the battery icon away.
+        local onLaptop = string.find(ctx.select("bar", "monitor"), "Built-in", 1, true)
+        title.maxWidth = if onLaptop then 240 else 280
         local text = { gap = 0, h = ctx.select("bar", "style", "height"), onHover = onHover("title"), title }
         if state.artist and state.artist ~= "" then
             local artist = barText(" - " .. state.artist, color)
