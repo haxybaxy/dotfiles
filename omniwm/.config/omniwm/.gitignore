@@ -1,0 +1,9 @@
+# Rewritten by OmniWM for the installed version
+/omniwm-config.d.luau
+/shell/omniwm.d.luau
+/shell/default/
+/.backups/
+.install-*
+
+# Copies from ~/Library/Fonts; OmniWM only loads fonts from inside this folder
+/shell/fonts/
