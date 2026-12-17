@@ -155,14 +155,14 @@ local settings: OmniWMSettings = {
         raiseOnMouseFocus = false,
     },
     gaps = {
-        fullscreenUsesOuterGaps = false,
+        fullscreenUsesOuterGaps = true,
         outer = {
-            bottom = 0,
-            left = 0,
-            right = 0,
-            top = 0,
+            bottom = 10,
+            left = 10,
+            right = 10,
+            top = 10,
         },
-        size = 16,
+        size = 10,
     },
     general = {
         animationSpeed = 4,
@@ -687,7 +687,7 @@ local settings: OmniWMSettings = {
             id = "moveColumnToLast",
         },
         {
-            binding = "Option+T",
+            binding = "Unassigned",
             id = "toggleColumnTabbed",
         },
         {
@@ -811,7 +811,7 @@ local settings: OmniWMSettings = {
             id = "cycleSizeForward",
         },
         {
-            binding = "Option+Comma",
+            binding = "Unassigned",
             id = "cycleSizeBackward",
         },
         {
@@ -859,11 +859,11 @@ local settings: OmniWMSettings = {
             id = "resizeWindowPrimarySpan.grow",
         },
         {
-            binding = "Option+Shift+Minus",
+            binding = "Unassigned",
             id = "resizeWindowSecondarySpan.shrink",
         },
         {
-            binding = "Option+Shift+Equal",
+            binding = "Unassigned",
             id = "resizeWindowSecondarySpan.grow",
         },
         {
@@ -1203,7 +1203,7 @@ local settings: OmniWMSettings = {
             id = "toggleQuakeTerminal",
         },
         {
-            binding = "Option+Shift+L",
+            binding = "Unassigned",
             id = "toggleWorkspaceLayout",
         },
         {
