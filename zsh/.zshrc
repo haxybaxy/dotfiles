@@ -101,7 +101,7 @@ export FZF_CTRL_R_OPTS="
   --bind 'ctrl-/:toggle-preview'"
 
 # Carapace
-export CARAPACE_BRIDGES='zsh,fish,bash,inshellisense'
+export CARAPACE_BRIDGES='zsh,bash'
 zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
 source <(carapace _carapace)
 
@@ -125,6 +125,7 @@ fi
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 # Auto suggestions
+DEJA_CYCLE_KEY= # leave Tab to zsh completion (all options) instead of cycling deja's ghost text
 if [[ -r "$HOME/.local/share/deja/init.zsh" ]]; then source "$HOME/.local/share/deja/init.zsh"; else eval "$(deja init zsh)"; fi
 
 # Path config
@@ -184,3 +185,27 @@ complete -o nospace -C /opt/homebrew/bin/terraform terraform
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
 export PATH="$HOME/.local/share/rex/amber/bin:$PATH"
+
+# Completions these tools generate themselves (carapace has none for them). Each is
+# cached and only regenerated when the tool's binary changes, e.g. after an update.
+zmodload -F zsh/stat b:zstat
+() {
+  local dir=${XDG_CACHE_HOME:-$HOME/.cache}/zsh/completions cmd bin stamp
+  local -A gen=(
+    codex     'codex completion zsh'
+    tailscale 'tailscale completion zsh'
+    rex       'rex completion zsh'
+    amber     'amber completion zsh'
+  )
+  mkdir -p $dir
+  fpath=($dir $fpath)
+  for cmd in ${(k)gen}; do
+    bin=${commands[$cmd]:A}
+    [[ -n $bin ]] || continue
+    stamp="$bin $(zstat +mtime $bin)"
+    if [[ ! -s $dir/_$cmd || ! -r $dir/.$cmd.stamp || "$(<$dir/.$cmd.stamp)" != "$stamp" ]]; then
+      ${(z)gen[$cmd]} >| $dir/_$cmd 2>/dev/null && print -r -- $stamp >| $dir/.$cmd.stamp
+    fi
+    [[ -s $dir/_$cmd ]] && autoload -Uz _$cmd && compdef _$cmd $cmd
+  done
+}

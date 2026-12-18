@@ -1,5 +1,5 @@
 -- Overrides default/lib/look.luau so the bar matches SketchyBar: its font, text
--- size, colors and spacing (~/.config/sketchybar/config). Fonts live in ../fonts.
+-- size, colors and spacing (its old config/ folder, in git history). Fonts live in ../fonts.
 
 local FONT = "BlexMono Nerd Font"
 local PADDING = 8

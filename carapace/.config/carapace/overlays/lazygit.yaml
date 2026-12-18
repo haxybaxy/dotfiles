@@ -1,0 +1,6 @@
+# Carapace's lazygit completer only has flags, so `lazygit <Tab>` showed nothing.
+# This adds the panel argument: lazygit [status|branch|log|stash]
+name: lazygit
+completion:
+  positional:
+    - ["status\tfocus the status panel", "branch\tfocus the branches panel", "log\tfocus the commits panel", "stash\tfocus the stash panel"]

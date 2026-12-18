@@ -58,9 +58,8 @@ The V1 formula remains installed but unlinked.
 The active `~/.config/opencode/opencode.json` and `skills` are symlinks to this
 directory. Only portable configuration and skills are tracked. The retained skills
 are `open-pr` and a Git-only `rebase`; neither needs a terminal integration.
-Workmux/Herdr plugins and Workmux-dependent skills are absent from the active setup.
-Those skill IDs are also denied in OpenCode so compatibility discovery from shared
-skill folders cannot reintroduce them. Other applications and dotfiles were not changed.
+Herdr plugins are absent from the active setup. Other applications and dotfiles
+were not changed.
 
 ## Verify
 

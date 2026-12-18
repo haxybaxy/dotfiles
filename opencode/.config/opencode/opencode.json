@@ -52,10 +52,6 @@
   },
   "compaction": { "auto": true },
   "permissions": [
-    { "action": "external_directory", "resource": "*", "effect": "ask" },
-    { "action": "skill", "resource": "workmux", "effect": "deny" },
-    { "action": "skill", "resource": "worktree", "effect": "deny" },
-    { "action": "skill", "resource": "coordinator", "effect": "deny" },
-    { "action": "skill", "resource": "merge", "effect": "deny" }
+    { "action": "external_directory", "resource": "*", "effect": "ask" }
   ]
 }

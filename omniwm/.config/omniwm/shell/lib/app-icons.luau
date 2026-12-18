@@ -1,4 +1,4 @@
--- Copy of ~/.config/sketchybar/config/app_icons.lua, used by widgets/workspaces.
+-- Copy of my old SketchyBar config/app_icons.lua, used by widgets/workspaces.
 -- App name -> icon mappings from sketchybar-app-font.
 -- https://github.com/kvndrsslr/sketchybar-app-font/tree/main/mappings
 return {

@@ -1,4 +1,4 @@
--- SketchyBar's spaces and front apps (~/.config/sketchybar/items): a dot per
+-- My old SketchyBar spaces and front apps (its items/ folder, in git history): a dot per
 -- workspace, then the focused workspace's apps on the display that shows it.
 -- Added to that: a hover color, apps in the order they are on screen, and which
 -- of its windows you are on when an app has several.

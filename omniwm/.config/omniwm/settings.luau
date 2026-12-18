@@ -90,7 +90,6 @@ local settings: OmniWMSettings = {
             id = "AF752D95-8497-4844-BE20-4C93E73BAEF2",
             minHeight = 500,
             minWidth = 800,
-            assignToWorkspace = "4",
         },
         {
             bundleId = "com.mitchellh.ghostty",
