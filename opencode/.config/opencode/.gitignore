@@ -4,4 +4,3 @@ node_modules/
 .state.json
 auth.json
 mcp-auth.json
-peon-ping/

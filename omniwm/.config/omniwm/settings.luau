@@ -130,10 +130,10 @@ local settings: OmniWMSettings = {
     borders = {
         aboveWindows = false,
         color = {
-            alpha = 1,
+            alpha = 0.6521887400793648,
             blue = 1,
-            green = 0.9672794655017444,
-            red = 0.9476354116998368,
+            green = 0.9650853241990114,
+            red = 0.9431818181818182,
         },
         enabled = false,
         inactiveWindowDimming = {
