@@ -71,8 +71,8 @@
     "dock": "right",
   },
   "multi_cursor_modifier": "cmd_or_ctrl",
-  "ui_font_family": "JetBrainsMono Nerd Font",
-  "buffer_font_family": "JetBrainsMono Nerd Font",
+  "ui_font_family": "BlexMono Nerd Font",
+  "buffer_font_family": "BlexMono Nerd Font",
   "helix_mode": false,
   "vim_mode": true,
   "base_keymap": "VSCode",
@@ -82,11 +82,5 @@
     "mode": "dark",
     "light": "Catppuccin Frappé",
     "dark": "Catppuccin Mocha",
-  },
-  "context_servers": {
-    "posthog": {
-      "enabled": true,
-      "url": "https://mcp.posthog.com/mcp"
-    }
   },
 }

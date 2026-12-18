@@ -8,7 +8,7 @@ theme =  dark:Catppuccin Mocha, light:Catppuccin Latte
 custom-shader = shaders/cursor_warp.glsl
 
 # background-opacity = 0.8
-font-family = "JetBrainsMono Nerd Font"
+font-family = "BlexMono Nerd Font"
 font-size = 16
 
 keybind = cmd+d=text:\x1bd

@@ -1,0 +1,16 @@
+{
+    "window.commandCenter": false,
+    "workbench.layoutControl.enabled": false,
+    "workbench.browser.showInTitleBar": false,
+    "workbench.startupEditor": "none",
+    "workbench.activityBar.location": "hidden",
+    "workbench.colorTheme": "Catppuccin Mocha",
+    "editor.fontFamily": "'BlexMono Nerd Font', monospace",
+    "workbench.experimental.fontFamily": "'BlexMono Nerd Font', monospace",
+    "security.workspace.trust.enabled": false,
+    "workbench.sideBar.location": "right",
+    "editor.minimap.enabled": false,
+    "editor.stickyScroll.enabled": false,
+    "workbench.editor.enablePreview": false,
+    "editor.fontSize": 16
+}
