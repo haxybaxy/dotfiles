@@ -10,6 +10,18 @@
 - **browser**: [Helium](https://helium.computer/) + [Vimium C](https://addons.mozilla.org/en-US/firefox/addon/vimium-c/)
 - **colorscheme**: [Nightfox](https://github.com/edeneast/nightfox.nvim)
 - **wallpapers**: [Repo](https://github.com/haxybaxy/wallpapers)
+- **font**: [BlexMono Nerd Font](https://github.com/ryanoasis/nerd-fonts)
+
+## Setup
+
+1. Install Nix with the [Lix installer](https://lix.systems/install/), and Homebrew.
+2. Apply the system config in `nix-darwin/`: Homebrew formulae, casks, App Store apps, VSCodium extensions, and macOS settings.
+   ```sh
+   sudo -H nix run nix-darwin/nix-darwin-26.11#darwin-rebuild -- switch --flake ~/dotfiles/nix-darwin#aang  # first time
+   sudo -H darwin-rebuild switch --flake ~/dotfiles/nix-darwin#aang                                         # after that
+   ```
+   Nix only sees files git tracks, so `git add` new files in `nix-darwin/` before switching.
+3. Link the app configs with `stow <folder>` from this directory, e.g. `stow nvim zsh claude`.
 
 
 

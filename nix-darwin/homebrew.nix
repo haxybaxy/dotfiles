@@ -1,0 +1,253 @@
+# Homebrew, managed by nix-darwin. Generated from the old dotfiles Brewfile on 2026-12-18.
+{ config, ... }:
+{
+  homebrew = {
+    enable = true;
+    onActivation = {
+      autoUpdate = false;
+      upgrade = false;
+      # Activation runs brew under sudo with a clean environment. Homebrew keeps its tap trust
+      # list at $XDG_CONFIG_HOME/homebrew/trust.json (the shell sets XDG_CONFIG_HOME), and
+      # without the variable it looks in ~/.homebrew/ instead and treats every tap as untrusted.
+      extraEnv.XDG_CONFIG_HOME = "/Users/${config.system.primaryUser}/.config";
+      # "check" fails the switch if anything undeclared is installed; move to "zap" once it stays clean.
+      cleanup = "check";
+    };
+
+    # Homebrew 7 refuses to load untrusted third-party taps, and `brew bundle cleanup` resets the
+    # trust list to the Brewfile's `trusted: true` entries, so every non-official tap needs it.
+    taps =
+      [ "homebrew/services" ]
+      ++ map (name: { inherit name; trusted = true; }) [
+        "anomalyco/tap"
+        "floci-io/floci"
+        "hashicorp/tap"
+        "lihaoyun6/tap"
+        "modem-dev/tap"
+        "nnnkkk7/tap"
+        "oven-sh/bun"
+        "sentrux/tap"
+        "unhappychoice/tap"
+      ];
+
+    brews = [
+      "act"
+      "actionlint"
+      "adwaita-icon-theme"
+      "asciiquarium"
+      "astroterm"
+      "awscli"
+      "basedpyright"
+      "bat"
+      "black"
+      "btop"
+      "carapace"
+      "cbonsai"
+      "cmake"
+      "cmatrix"
+      "cocoapods"
+      "commitizen"
+      "coreutils"
+      "cowsay"
+      "deja"
+      "dekit"
+      "docker"
+      "dvisvgm"
+      "eslint"
+      "fastfetch"
+      "fastlane"
+      "fd"
+      "ffmpeg"
+      "figlet"
+      "flake8"
+      "fortune"
+      "fzf"
+      "gh"
+      "ghostscript"
+      "gifsicle"
+      "git"
+      "git-delta"
+      "git-filter-repo"
+      "glfw"
+      "go"
+      "graphviz"
+      "gstreamer"
+      "gtk4"
+      "gtksourceview5"
+      "helix"
+      "herdr"
+      "htop"
+      "imagemagick"
+      "isort"
+      "just"
+      "k9s"
+      "kubernetes-cli"
+      "lazydocker"
+      "lazygit"
+      "libadwaita"
+      "libomp"
+      { name = "libpq"; link = true; }
+      "librsvg"
+      "libsoup"
+      "llvm"
+      "lsd"
+      "lua"
+      "lua-language-server"
+      "markdown"
+      "mas"
+      "media-control"
+      "minikube"
+      "mkcert"
+      "mole"
+      "mosh"
+      "mypy"
+      "neovim"
+      "ninja"
+      "node"
+      "nss"
+      "nvm"
+      "opentofu"
+      "pipes-sh"
+      "pipx"
+      "pngpaste"
+      "poppler"
+      "portaudio"
+      "prettier"
+      "pyenv"
+      "pygobject3"
+      "pylint"
+      "pyright"
+      "python@3.12"
+      "python@3.13"
+      "railway"
+      "raylib"
+      "readline"
+      "redis"
+      "ripgrep"
+      "sl"
+      "sshuttle"
+      "starship"
+      "stow"
+      "stripe-cli"
+      "stylua"
+      "superfile"
+      "switchaudio-osx"
+      "taproom"
+      "telnet"
+      "terraform-ls"
+      "timewarrior"
+      "tinymist"
+      "tmux"
+      "tree"
+      "tree-sitter-cli"
+      "typst"
+      "uv"
+      "vscode-langservers-extracted"
+      "wget"
+      "witr"
+      "worktrunk"
+      "xz"
+      "yarn"
+      "yq"
+      "yt-dlp"
+      "zlib"
+      "zoxide"
+      "zsh-autosuggestions"
+      "zsh-syntax-highlighting"
+      # v1 and v2 both ship bin/opencode; v2 owns the link, v1 stays installed unlinked.
+      { name = "anomalyco/tap/opencode"; link = false; }
+      "anomalyco/tap/opencode-v2"
+      "floci-io/floci/floci"
+      "hashicorp/tap/terraform"
+      "modem-dev/tap/hunk"
+      "nnnkkk7/tap/lazyactions"
+      "oven-sh/bun/bun"
+      "sentrux/tap/sentrux"
+      "unhappychoice/tap/gittype"
+    ];
+
+    casks = [
+      "anki"
+      "antinote"
+      "basictex"
+      "batfi"
+      "beekeeper-studio"
+      "bruno"
+      "calibre"
+      "chatgpt"
+      "claude"
+      "cloudflare-warp"
+      "deeper"
+      "deepseek-harness"
+      "discord"
+      "firefox"
+      "flux-app"
+      "font-blex-mono-nerd-font"
+      "font-hack-nerd-font"
+      "font-monocraft"
+      "font-sketchybar-app-font"
+      "font-symbols-only-nerd-font"
+      "free-download-manager"
+      "getoutline"
+      "ghostty"
+      "github"
+      "google-chrome"
+      "grandperspective"
+      "granola"
+      "grok-bot"
+      "helium-browser"
+      "hhkb"
+      "jordanbaird-ice"
+      "karabiner-elements"
+      "krita"
+      "libreoffice"
+      "linear"
+      "maccy"
+      "maintenance"
+      "ngrok"
+      "notion"
+      "obs"
+      "obsidian"
+      "omniwm"
+      "onyx"
+      "orbstack"
+      "raycast"
+      "rex-app"
+      "rustdesk"
+      "selfcontrol"
+      "shottr"
+      "slack"
+      "spotify"
+      "tailscale-app"
+      "telegram"
+      "tor-browser"
+      "vlc"
+      "vorssaint"
+      "vscodium"
+      "zed"
+      "zoom"
+      "lihaoyun6/tap/quickrecorder"
+    ];
+
+    masApps = {
+      "Bitwarden" = 1352778147;
+      "CleanMyKeyboard" = 6468120888;
+      "Developer" = 640199958;
+      "Dropover" = 1355679052;
+      "Guidance" = 412759995;
+      "Numbers Creator Studio" = 361304891;
+      "Pause" = 1599313358;
+      "WhatsApp" = 310633997;
+      "Xcode" = 497799835;
+    };
+
+    # VSCodium extensions (brew bundle installs them with `codium`).
+    vscode = [
+      "catppuccin.catppuccin-vsc"
+      "golang.go"
+      "nuromirg.nightfox-theme-collections"
+      "sdras.night-owl"
+      "vscodevim.vim"
+    ];
+  };
+}
