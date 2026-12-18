@@ -1,32 +1,7 @@
-export EDITOR='nvim'
 ZLE_RPROMPT_INDENT=0
 
 autoload -Uz compinit
 compinit
-
-# enable prompt command substitution so $(...) runs every time the prompt is drawn
-setopt PROMPT_SUBST
-
-
-autoload -U colors && colors
-
-# # custom prompt
-# helper: print branch if we're inside a git repo
-# git_branch() {
-#   git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return
-#   local branch dirty
-#   branch=$(git symbolic-ref --short HEAD 2>/dev/null) || branch=$(git rev-parse --short --verify HEAD 2>/dev/null)
-#
-#   # Check if repo is dirty (uncommitted changes)
-#   if [[ -n $(git status --porcelain 2>/dev/null) ]]; then
-#     dirty="*"
-#   fi
-#
-#   [[ -n $branch ]] && echo "${branch}${dirty} "
-# }
-# # prompt: use %F/%f (built-in color escapes) so we don't rely on $fg being set
-# PROMPT='λ %~ %F{blue}$(git_branch)%f'
-
 
 # For lazygit and other apps to find config
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -105,21 +80,27 @@ export CARAPACE_BRIDGES='zsh,bash'
 zstyle ':completion:*' format $'\e[2;37mCompleting %d\e[m'
 source <(carapace _carapace)
 
-# NVM setup
+# NVM, loaded lazily: the default Node goes on PATH now, and nvm itself (~300 ms) only
+# loads the first time `nvm` runs or its completion lists versions (nvm_ls).
 export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && \. "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completio
-
-# docker CLI completions
-fpath=(/Users/zaidalsaheb/.docker/completions $fpath)
-
-# Bun completions
-[ -s "/Users/zaidalsaheb/.bun/_bun" ] && source "/Users/zaidalsaheb/.bun/_bun"
-
-# ngrok completions
-if command -v ngrok &>/dev/null; then
-  eval "$(ngrok completion)"
-fi
+_nvm_load() { unfunction nvm nvm_ls _nvm_load; source /opt/homebrew/opt/nvm/nvm.sh; }
+nvm() { _nvm_load && nvm "$@"; }
+nvm_ls() { _nvm_load && nvm_ls "$@"; }
+() {
+  # The default alias is a version prefix such as "22"; nvm picks the newest match.
+  local want
+  [[ -r $NVM_DIR/alias/default ]] && want=$(<$NVM_DIR/alias/default)
+  local -a found=($NVM_DIR/versions/node/v${want#v}*(N/nOn))
+  if (( ! $#found )) || [[ $want != [0-9v]* ]]; then
+    _nvm_load # an alias like lts/* or node: let nvm resolve it
+    return
+  fi
+  export NVM_BIN=$found[1]/bin NVM_INC=$found[1]/include/node
+  # Like nvm: swap an inherited nvm Node entry in place, otherwise put it first.
+  local i=${path[(i)$NVM_DIR/versions/node/*/bin]}
+  if (( i <= $#path )); then path[i]=$NVM_BIN; else path=($NVM_BIN $path); fi
+}
+[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && \. "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"
 
 # Syntax highlight
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
@@ -146,12 +127,8 @@ setopt hist_ignore_all_dups  # drop older duplicates so fzf shows each command o
 setopt hist_ignore_space     # don't record commands prefixed with a space
 setopt hist_reduce_blanks    # trim redundant whitespace before saving
 setopt hist_verify           # show a recalled command before running it
-setopt append_history
-setopt share_history
-setopt hist_expire_dups_first
-setopt hist_find_no_dups
+setopt share_history         # write each command as it runs and read other sessions' (also covers append/inc_append)
 setopt no_beep
-setopt inc_append_history
 
 # Starship prompt
 eval "$(starship init zsh)"
@@ -178,9 +155,6 @@ auto_activate_venv() {
 
 add-zsh-hook chpwd auto_activate_venv
 auto_activate_venv
-
-autoload -U +X bashcompinit && bashcompinit
-complete -o nospace -C /opt/homebrew/bin/terraform terraform
 
 if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
 
