@@ -196,7 +196,7 @@ local settings: OmniWMSettings = {
     general = {
         animationSpeed = 4,
         animationsEnabled = true,
-        defaultLayoutType = "dwindle",
+        defaultLayoutType = "niri",
         focusBorderFadeIn = false,
         focusBorderFadeInDuration = 0.12,
         hotkeysEnabled = true,
@@ -1452,7 +1452,7 @@ local settings: OmniWMSettings = {
         },
         {
             id = "454CECD4-5E9D-4ED1-95D7-979D48817F5F",
-            layoutType = "niri",
+            layoutType = "default",
             monitorAssignment = {
                 type = "main",
             },
