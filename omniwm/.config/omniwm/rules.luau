@@ -11,3 +11,5 @@ for workspace, bundleIds in apps.homes do
         wm.rule({ bundleId = bundleId, assignToWorkspace = workspace, assignToWorkspaceForAllWindows = true })
     end
 end
+
+return {}

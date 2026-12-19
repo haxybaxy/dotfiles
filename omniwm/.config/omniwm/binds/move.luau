@@ -24,3 +24,5 @@ end
 
 wm.keymap.set("Option+Shift+Minus", wm.cmd.resizeFocused("shrink"))
 wm.keymap.set("Option+Shift+Equal", wm.cmd.resizeFocused("grow"))
+
+return {}

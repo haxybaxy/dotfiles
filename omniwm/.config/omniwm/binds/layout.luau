@@ -48,3 +48,5 @@ end, { reads = UNTAB_READS, label = "Untab" })
 
 -- layout tiles horizontal vertical: flip the split the focused tile is in.
 wm.keymap.set("Option+Slash", wm.cmd.toggleSplit())
+
+return {}

@@ -29,3 +29,5 @@ wm.keymap.set("Delete", function(ctx)
         end
     end
 end, { mode = "service", reads = { "workspaceWindows" }, label = "Close other windows" })
+
+return {}

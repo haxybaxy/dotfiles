@@ -108,3 +108,5 @@ for key, direction in { H = "left", J = "down", K = "up", L = "right" } do
         end
     end, { reads = FOCUS_READS, label = "Focus " .. direction })
 end
+
+return {}

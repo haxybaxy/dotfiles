@@ -1,5 +1,6 @@
 -- AeroSpace-style keybinds, ported from my old aerospace.toml (in git history).
 -- These take precedence over any overlapping shortcut saved in settings.luau.
+-- OmniWM's require refuses a module that returns nothing, hence `return {}`.
 
 -- Keeps the bar's window order in step with the layout
 require("./lib/bar-order").watch()
