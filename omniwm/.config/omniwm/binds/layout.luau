@@ -4,20 +4,10 @@ local wm = omniwm
 local dwindle = require("../lib/dwindle")
 local fitter = require("../lib/fit")
 
-local LAYOUT_READS = { "dwindle", "workspaceWindows" }
 local UNTAB_READS = { "dwindle", "workspaceWindows", "rules", "monitors", "frames", "details" }
 
--- layout accordion: every tiled window on the workspace becomes a tab.
-wm.keymap.set("Option+Comma", function(ctx)
-    local current = ctx.dwindle
-    if not current or #current.nodes < 2 then
-        return
-    end
-    dwindle.leaveFullscreen(ctx)
-    local windows = dwindle.collectWindows(dwindle.parse(current.nodes), {})
-    local active = table.find(windows, ctx.windowId) or 1
-    dwindle.replaceTree(current, { { kind = "leaf", members = windows, active = active } })
-end, { reads = LAYOUT_READS, label = "Tabbed layout" })
+-- Switch the focused Niri column between stacked and tabbed.
+wm.keymap.set("Option+Comma", wm.cmd.toggleColumnTabbed())
 
 -- The inverse: untab the focused group, or every group when the focused window
 -- isn't in one. Everything else stays where it is, and so do tabs that don't fit.
