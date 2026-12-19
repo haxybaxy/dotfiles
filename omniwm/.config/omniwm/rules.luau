@@ -12,7 +12,8 @@ for workspace, bundleIds in apps.homes do
     end
 end
 
--- On Niri workspaces a new window joins the focused column as a tab.
-wm.placement({ niri = { otherwise = { kind = "focused-tab" } } })
+-- A new window gets a tabbed column of its own; lib/app-columns moves it into
+-- its app's column when there is one.
+wm.placement({ niri = { otherwise = { kind = "own-column", tabbed = true } } })
 
 return {}

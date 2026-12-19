@@ -15,5 +15,8 @@ require("./binds/launchers")
 -- Window rules
 require("./rules")
 
+-- New windows join their app's column
+require("./lib/app-columns").watch()
+
 -- Service mode
 require("./binds/service")
