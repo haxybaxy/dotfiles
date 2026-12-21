@@ -137,7 +137,7 @@ end, { desc = "Clear multicursors" })
 -- Highlight on yank
 vim.api.nvim_create_autocmd("TextYankPost", {
 	callback = function()
-		vim.highlight.on_yank()
+		vim.highlight.hl_op()
 	end,
 })
 -- ide like highlight when stopping cursor

@@ -183,3 +183,6 @@ zmodload -F zsh/stat b:zstat
     [[ -s $dir/_$cmd ]] && autoload -Uz _$cmd && compdef _$cmd $cmd
   done
 }
+
+# Download YouTube videos as H.264 MP4 using Chrome cookies
+alias ytd='yt-dlp --cookies-from-browser chrome -f "bv+ba/b" -S "res,vcodec:h264,acodec:m4a" --merge-output-format mp4 -o "%(title)s [%(id)s].%(ext)s"'
