@@ -32,7 +32,7 @@
     ],
     "defaultMode": "bypassPermissions"
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -96,6 +96,9 @@
     },
     "claude-fable-5-2": {
       "effortLevel": "high"
+    },
+    "claude-opus-5-6": {
+      "autoCompactWindow": 1000000
     }
   },
   "tui": "fullscreen",
